@@ -2,15 +2,15 @@
 
 ## Guía de Inicio Rápido
 
-### Requisitos
+### 1. Requisitos
 
 - Git para clonar el repositorio.
 - Node.js 24.14.0 y npm.
 - Tener el backend en ejecución en `http://localhost:3000`. Antes de continuar, completá las instrucciones del [README del backend](https://github.com/SantiagoPacenza/TP-DSW-Backend#readme).
 
-Dejá el backend ejecutándose en su terminal y abrí una segunda terminal para los comandos de esta guía.
+'Dejá el backend ejecutándose en su terminal y abrí una segunda terminal para los comandos de esta guía.'
 
-### 1. Clonar el repositorio e instalar dependencias
+### 2. Clonar el repositorio e instalar dependencias
 
 ```bash
 git clone https://github.com/german-a-rodriguez/TP-DSW-Frontend.git
@@ -18,7 +18,7 @@ cd TP-DSW-Frontend
 npm install
 ```
 
-### 2. Iniciar el Servidor
+### 3. Iniciar el Servidor
 
 - Desde la carpeta `TP-DSW-Frontend`, iniciá el servidor con el comando:
 
@@ -30,13 +30,7 @@ npm run dev
 - Mantené abiertas ambas terminales mientras uses la aplicación.
 - Para detener cada servidor, presioná `Ctrl+C` en su terminal.
 
-### Otros scripts disponibles
-
-- `npm run build`: comprueba los tipos y genera los archivos compilados en `dist`.
-- `npm run preview`: permite visualizar localmente la compilación. Primero ejecutá `npm run build` y luego abrí la dirección que muestre la terminal. El backend debe seguir en ejecución.
-- `npm run lint`: ejecuta las comprobaciones de estilo y calidad del código.
-
-### Ejecución de tests
+### 4. Ejecución de tests
 
 - `npm run test`: ejecuta test unitario que prueba el renderizado del componente LoginPage en memoria usando Vitest y jsdom (librería que sirve para no tener que abrir un navegador real ni llamar al backend). Comprueba que muestre los campos del formulario, que refleje mensajes de aviso recibidos por props y que responda al escribir en campos y hacer click en el botón `Registrarse`.
 - `npm run test:e2e:login`: ejecuta test E2E con Playwright que abre la aplicación real en el navegador, escribe en los campos del formulario de login y verifica la navegación hacia el registro de clientes.
@@ -46,7 +40,13 @@ npm run dev
 - Observación 1: si no se tiene instalado Vitest y jsdom previamente ejecutar `npm install` en la terminal antes de ejecutar los test.
 - Observación 2: hacer `npx playwright install` para instalar navegadores de Playwright si no se tiene los mismos preinstalados. Si solo se quiere instalar por ejemplo el navegador chromium para ahorrar espacio se recomienda el comando: `npm playwright install chromium`.
 
-### Credenciales del Administrador
+### 5. Otros scripts disponibles
+
+- `npm run build`: comprueba los tipos y genera los archivos compilados en `dist`.
+- `npm run preview`: permite visualizar localmente la compilación. Primero ejecutá `npm run build` y luego abrí la dirección que muestre la terminal. El backend debe seguir en ejecución.
+- `npm run lint`: ejecuta las comprobaciones de estilo y calidad del código.
+- 
+### 6. Credenciales del Administrador
 
 - Email: admin@gmail.com
 - Contraseña: admin1234

@@ -8,8 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test": "vitest run src --exclude \"e2e/**\"",
     "test:e2e:login": "playwright test e2e/acceso-navegacion.spec.ts",
     "test:e2e:crear": "playwright test e2e/admin-crear-entrenador.spec.ts",
     "test:e2e:eliminar": "playwright test e2e/admin-eliminar-entrenador.spec.ts"

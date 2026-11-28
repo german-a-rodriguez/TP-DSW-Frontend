@@ -33,12 +33,12 @@ npm run dev
 ### 4. Ejecución de tests
 
 - `npm run test`: ejecuta test unitario que prueba el renderizado del componente LoginPage en memoria usando Vitest y jsdom (librería que sirve para no tener que abrir un navegador real ni llamar al backend). Comprueba que muestre los campos del formulario, que refleje mensajes de aviso recibidos por props y que responda al escribir en campos y hacer click en el botón `Registrarse`.
-- `npm run test:e2e:login`: ejecuta test E2E con Playwright que abre la aplicación real en el navegador, escribe en los campos del formulario de login y verifica la navegación hacia el registro de clientes.
+- `npm run test:e2e:login`: ejecuta test E2E con Playwright que abre la aplicación real en el navegador, escribe en los campos del formulario de login y verifica la navegación hacia el formulario de registro para clientes.
 - `npm run test:e2e:crear`: ejecuta test E2E con Playwright que crea un usuario con rol entrenador en la base de datos.
-- `npm run test:e2e:eliminar`: ejecuta test E2E con Playwright que elimina el usuario con rol entrenador creado en con el test anterior en la base de datos.
+- `npm run test:e2e:eliminar`: ejecuta test E2E con Playwright que elimina de la base de datos el usuario con rol entrenador creado en el test anterior.
 
 - Observación 1: si no se tiene instalado Vitest y jsdom previamente ejecutar `npm install` en la terminal antes de ejecutar los test.
-- Observación 2: hacer `npx playwright install` para instalar navegadores de Playwright si no se tiene los mismos preinstalados. Si solo se quiere instalar por ejemplo el navegador chromium para ahorrar espacio se recomienda el comando: `npm playwright install chromium`.
+- Observación 2: hacer `npx playwright install` para instalar navegadores de Playwright si no se tiene los mismos preinstalados. Si solo se quiere instalar por ejemplo el navegador chromium para ahorrar espacio se recomienda el comando: `npx playwright install chromium`.
 
 ### 5. Otros scripts disponibles
 

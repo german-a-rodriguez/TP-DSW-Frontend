@@ -70,8 +70,14 @@ npm run preview
 ```
 
 ## 6. Evidencias
-
+        ##TEST UNITARIO
 ![Test unitario](./evidencias/frontend-unit-tests.png)
+
+        ##TEST LOGIN
 ![E2E login](./evidencias/e2e-login.png)
+
+        ##TEST CREAR ENTRENADOR
 ![E2E creación](./evidencias/e2e-crear.png)
+
+        ##TEST ELIMINAR ENTRENADOR
 ![E2E eliminación](./evidencias/e2e-eliminar.png)

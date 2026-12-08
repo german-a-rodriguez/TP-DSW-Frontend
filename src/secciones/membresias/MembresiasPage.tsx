@@ -212,7 +212,7 @@ export function MembresiasPage() {
                                 setMembresiaCheckout(membresia);
                               }}
                             >
-                              Pagar cuotas con Mercado Pago
+                              Pagar cuotas
                             </button>
                           )}
 

@@ -56,7 +56,7 @@ export function CheckoutMercadoPago({
     >
       <div className="campos-formulario">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, color: '#009ee3' }}>Mercado Pago · Simulador de pago</h3>
+          <h3 style={{ margin: 0, color: '#009ee3' }}>Sección de pago de cuotas</h3>
           <button
             type="button"
             className="btn btn-gris"

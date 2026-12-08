@@ -5,16 +5,19 @@ import type { Disciplina } from '../../models/Disciplina';
 import {
   obtenerUsuarios,
   obtenerUsuarioPorId,
+  obtenerResumenClientes,
   crearUsuario,
   modificarUsuario,
   eliminarUsuario,
   actualizarDisciplinasEntrenador,
+  type ResumenCliente,
 } from '../../services/usuarioService';
 import { obtenerDisciplinas } from '../../services/disciplinaService';
 
 export function UsuariosCrud() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [disciplinas, setDisciplinas] = useState<Disciplina[]>([]);
+  const [resumenPorUsuario, setResumenPorUsuario] = useState<Record<number, ResumenCliente>>({});
   const [filtroRol, setFiltroRol] = useState<'todos' | 'admin' | 'cliente' | 'entrenador'>('todos');
 
   const [rol, setRol] = useState<'admin' | 'cliente' | 'entrenador'>('cliente');
@@ -47,6 +50,17 @@ export function UsuariosCrud() {
       ]);
       setUsuarios(listaUsuarios);
       setDisciplinas(listaDisciplinas);
+
+      try {
+        const listaResumen = await obtenerResumenClientes();
+        const mapaResumen: Record<number, ResumenCliente> = {};
+        for (const item of listaResumen) {
+          mapaResumen[Number(item.usuarioId)] = item;
+        }
+        setResumenPorUsuario(mapaResumen);
+      } catch {
+        setResumenPorUsuario({});
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo completar la operación.');
     }
@@ -132,7 +146,7 @@ export function UsuariosCrud() {
 
     try {
       await eliminarUsuario(id);
-      setEntrenadorSeleccionado((actual) => actual?.id === id ? null : actual);
+      setEntrenadorSeleccionado((actual) => (actual?.id === id ? null : actual));
       setMensaje('Usuario eliminado');
       await cargarDatos();
     } catch (err) {
@@ -192,6 +206,16 @@ export function UsuariosCrud() {
       operacionDisciplinasId.current = null;
       setGuardandoDisciplinas(false);
     }
+  };
+
+  const renderEstadoCliente = (u: Usuario) => {
+    if (u.rol !== 'cliente') return '-';
+    const resumen = resumenPorUsuario[Number(u.id)];
+    if (!resumen) return 'Sin membresía';
+    if (resumen.cuotasPendientes > 0) {
+      return `${resumen.estadoCliente} (${resumen.cuotasPendientes} pend.)`;
+    }
+    return resumen.estadoCliente;
   };
 
   const usuariosFiltrados =
@@ -367,13 +391,14 @@ export function UsuariosCrud() {
               <th>Email</th>
               <th>Fecha Nac.</th>
               <th>Teléfono</th>
+              <th>Estado cliente</th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {usuariosFiltrados.length === 0 ? (
               <tr>
-                <td colSpan={8}>No hay usuarios registrados.</td>
+                <td colSpan={9}>No hay usuarios registrados.</td>
               </tr>
             ) : (
               usuariosFiltrados.map((u) => (
@@ -387,6 +412,7 @@ export function UsuariosCrud() {
                   <td>{u.email}</td>
                   <td>{u.fechaNacimiento ? u.fechaNacimiento.slice(0, 10) : '-'}</td>
                   <td>{u.telefono || '-'}</td>
+                  <td>{renderEstadoCliente(u)}</td>
                   <td className="acciones-celda listado-acciones">
                     <AccionListado
                       accion="editar"

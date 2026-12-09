@@ -4,13 +4,21 @@ import { SolicitarRutinaForm } from '../secciones/solicitudes/SolicitarRutinaFor
 import { ClasesFiltradasList } from '../secciones/clases/ClasesFiltradasList';
 import { MembresiasPage } from '../secciones/membresias/MembresiasPage';
 import { MisRutinasList } from '../secciones/rutinas/MisRutinasList';
+import { InscripcionesPage } from '../secciones/inscripciones/InscripcionesPage';
+import { PerfilPage } from '../secciones/perfil/PerfilPage';
 import { obtenerUsuarioLogueado } from '../utils/auth';
 
 export function ClientePage({ onLogout }: { onLogout: () => void }) {
   const usuario = obtenerUsuarioLogueado();
 
   const [seccion, setSeccion] = useState<
-    'dashboard' | 'solicitarRutina' | 'misRutinas' | 'membresias' | 'clases'
+    | 'dashboard'
+    | 'solicitarRutina'
+    | 'misRutinas'
+    | 'membresias'
+    | 'clases'
+    | 'inscripciones'
+    | 'perfil'
   >('dashboard');
 
   return (
@@ -95,6 +103,27 @@ export function ClientePage({ onLogout }: { onLogout: () => void }) {
               </svg>
               <span>Clases</span>
             </button>
+
+            <button
+              onClick={() => setSeccion('inscripciones')}
+              className={seccion === 'inscripciones' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+              <span>Mis inscripciones</span>
+            </button>
+
+            <button
+              onClick={() => setSeccion('perfil')}
+              className={seccion === 'perfil' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+              </svg>
+              <span>Mi perfil</span>
+            </button>
           </nav>
         </div>
 
@@ -131,6 +160,8 @@ export function ClientePage({ onLogout }: { onLogout: () => void }) {
         {seccion === 'misRutinas' && <MisRutinasList />}
         {seccion === 'membresias' && <MembresiasPage />}
         {seccion === 'clases' && <ClasesFiltradasList />}
+        {seccion === 'inscripciones' && <InscripcionesPage />}
+        {seccion === 'perfil' && <PerfilPage onLogout={onLogout} />}
       </main>
     </div>
   );

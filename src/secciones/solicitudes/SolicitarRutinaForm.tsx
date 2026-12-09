@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ListadoCrud } from '../../components/ListadoCrud';
+import { AccionListado, ListadoCrud } from '../../components/ListadoCrud';
 import type { Solicitud } from '../../models/Solicitud';
-import { crearSolicitud, obtenerSolicitudesPorCliente } from '../../services/solicitudService';
+import {
+  crearSolicitud,
+  eliminarSolicitud,
+  obtenerSolicitudesPorCliente,
+} from '../../services/solicitudService';
 import { obtenerUsuarioLogueado } from '../../utils/auth';
 
 export function SolicitarRutinaForm() {
@@ -11,6 +15,7 @@ export function SolicitarRutinaForm() {
   const [objetivo, setObjetivo] = useState('');
   const [lesionesPrevias, setLesionesPrevias] = useState('');
   const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
+  const [solicitudProcesandoId, setSolicitudProcesandoId] = useState<number | null>(null);
 
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
@@ -69,6 +74,26 @@ export function SolicitarRutinaForm() {
       setError(
         err instanceof Error ? err.message : 'No se pudo enviar la solicitud.',
       );
+    }
+  };
+
+  const handleEliminarSolicitud = async (solicitud: Solicitud) => {
+    if (!window.confirm(`¿Eliminar tu solicitud #${solicitud.id}?`)) return;
+
+    setError('');
+    setMensaje('');
+    setSolicitudProcesandoId(solicitud.id);
+
+    try {
+      await eliminarSolicitud(solicitud.id);
+      setMensaje('Solicitud eliminada correctamente.');
+      await cargarSolicitudes();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'No se pudo eliminar la solicitud.',
+      );
+    } finally {
+      setSolicitudProcesandoId(null);
     }
   };
 
@@ -156,12 +181,13 @@ export function SolicitarRutinaForm() {
               <th>Peso / Altura / Masa</th>
               <th>Lesiones previas</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {solicitudes.length === 0 ? (
               <tr>
-                <td colSpan={5}>No hay solicitudes registradas.</td>
+                <td colSpan={6}>No hay solicitudes registradas.</td>
               </tr>
             ) : (
               solicitudes.map((s) => (
@@ -176,6 +202,16 @@ export function SolicitarRutinaForm() {
                     <span className={`etiqueta-estado estado-${s.estado}`}>
                       {s.estado}
                     </span>
+                  </td>
+                  <td className="acciones-celda listado-acciones">
+                    <AccionListado
+                      accion="eliminar"
+                      etiqueta={`Eliminar solicitud #${s.id}`}
+                      disabled={solicitudProcesandoId !== null}
+                      onClick={() => handleEliminarSolicitud(s)}
+                    >
+                      {solicitudProcesandoId === s.id ? 'Eliminando…' : 'Eliminar'}
+                    </AccionListado>
                   </td>
                 </tr>
               ))

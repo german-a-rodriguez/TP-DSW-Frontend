@@ -1,12 +1,8 @@
 export type EstadoInscripcion = 'activa' | 'finalizada';
 
 export interface Inscripcion {
-  cliente: {
-    id: number;
-  };
-  clase: {
-    id: number;
-  };
+  cliente: number | { id: number; nombre?: string; apellido?: string };
+  clase: number | { id: number };
   fechaInscripcion: string;
   estadoInscripcion: EstadoInscripcion;
 }

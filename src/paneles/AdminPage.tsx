@@ -6,6 +6,10 @@ import { MembresiasCrud } from '../secciones/membresias/MembresiasCrud';
 import { ClasesCrud } from '../secciones/clases/ClasesCrud';
 import { SolicitudesList } from '../secciones/solicitudes/SolicitudesList';
 import { RutinasCrud } from '../secciones/rutinas/RutinasCrud';
+import { CategoriasCrud } from '../secciones/categorias/CategoriasCrud';
+import { EjerciciosCrud } from '../secciones/ejercicios/EjerciciosCrud';
+import { InscripcionesPage } from '../secciones/inscripciones/InscripcionesPage';
+import { PerfilPage } from '../secciones/perfil/PerfilPage';
 import { obtenerUsuarioLogueado } from '../utils/auth';
 
 export function AdminPage({ onLogout }: { onLogout: () => void }) {
@@ -19,6 +23,10 @@ export function AdminPage({ onLogout }: { onLogout: () => void }) {
     | 'clases'
     | 'solicitudes'
     | 'rutinas'
+    | 'categorias'
+    | 'ejercicios'
+    | 'inscripciones'
+    | 'perfil'
   >('usuarios');
 
   const [solicitudElegidaId, setSolicitudElegidaId] = useState<number | null>(null);
@@ -107,6 +115,36 @@ export function AdminPage({ onLogout }: { onLogout: () => void }) {
             </button>
 
             <button
+              onClick={() => setSeccion('inscripciones')}
+              className={seccion === 'inscripciones' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+              <span>Inscripciones</span>
+            </button>
+
+            <button
+              onClick={() => setSeccion('categorias')}
+              className={seccion === 'categorias' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" />
+              </svg>
+              <span>Categorías</span>
+            </button>
+
+            <button
+              onClick={() => setSeccion('ejercicios')}
+              className={seccion === 'ejercicios' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12h4l3-8 6 16 3-8h4" />
+              </svg>
+              <span>Ejercicios</span>
+            </button>
+
+            <button
               onClick={() => setSeccion('solicitudes')}
               className={
                 seccion === 'solicitudes' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'
@@ -117,6 +155,17 @@ export function AdminPage({ onLogout }: { onLogout: () => void }) {
                 <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
               </svg>
               <span>Solicitudes de rutina</span>
+            </button>
+
+            <button
+              onClick={() => setSeccion('perfil')}
+              className={seccion === 'perfil' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+              </svg>
+              <span>Mi perfil</span>
             </button>
 
             <button
@@ -166,6 +215,10 @@ export function AdminPage({ onLogout }: { onLogout: () => void }) {
         {seccion === 'disciplinas' && <DisciplinasCrud />}
         {seccion === 'membresias' && <MembresiasCrud />}
         {seccion === 'clases' && <ClasesCrud />}
+        {seccion === 'inscripciones' && <InscripcionesPage />}
+        {seccion === 'categorias' && <CategoriasCrud />}
+        {seccion === 'ejercicios' && <EjerciciosCrud />}
+        {seccion === 'perfil' && <PerfilPage onLogout={onLogout} />}
         {seccion === 'solicitudes' && (
           <SolicitudesList
             onIrACrearRutina={(idSolicitud) => {

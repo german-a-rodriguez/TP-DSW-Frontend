@@ -19,6 +19,7 @@ import { obtenerEjercicios } from '../../services/ejercicioService';
 import {
   obtenerEjerciciosRutina,
   crearEjercicioRutina,
+  modificarEjercicioRutina,
   eliminarEjercicioRutina,
 } from '../../services/ejercicioRutinaService';
 import { obtenerUsuarioLogueado } from '../../utils/auth';
@@ -57,6 +58,7 @@ export function RutinasCrud({ solicitudPreseleccionadaId }: RutinasCrudProps) {
   const [orden, setOrden] = useState('1');
   const [series, setSeries] = useState('3');
   const [repeticiones, setRepeticiones] = useState('10');
+  const [renglonEditandoId, setRenglonEditandoId] = useState<number | null>(null);
 
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
@@ -183,17 +185,32 @@ export function RutinasCrud({ solicitudPreseleccionadaId }: RutinasCrudProps) {
     }
 
     try {
-      await crearEjercicioRutina({
-        rutinaId: Number(rutinaActivaId),
+      const datos = {
         ejercicioId: Number(ejercicioId),
         dia,
         orden: Number(orden),
         series: Number(series),
         repeticiones: Number(repeticiones),
-      });
+      };
+
+      if (renglonEditandoId !== null) {
+        await modificarEjercicioRutina(renglonEditandoId, datos);
+      } else {
+        await crearEjercicioRutina({
+          rutinaId: Number(rutinaActivaId),
+          ...datos,
+        });
+      }
+
+      setRenglonEditandoId(null);
       setEjercicioId('');
-      setOrden(String(Number(orden) + 1));
-      setMensaje('Ejercicio agregado a la rutina');
+      setDia('A');
+      setOrden(renglonEditandoId !== null ? '1' : String(Number(orden) + 1));
+      setSeries('3');
+      setRepeticiones('10');
+      setMensaje(renglonEditandoId !== null
+        ? 'Ejercicio de la rutina actualizado'
+        : 'Ejercicio agregado a la rutina');
       await cargarDatos();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo agregar el ejercicio.');
@@ -207,11 +224,50 @@ export function RutinasCrud({ solicitudPreseleccionadaId }: RutinasCrudProps) {
 
     try {
       await eliminarEjercicioRutina(idRenglon);
+      if (renglonEditandoId === idRenglon) {
+        setRenglonEditandoId(null);
+        setEjercicioId('');
+      }
       setMensaje('Ejercicio quitado de la rutina');
       await cargarDatos();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo quitar el ejercicio.');
     }
+  };
+
+  const seleccionarRenglonParaEditar = (renglon: EjercicioRutina) => {
+    setError('');
+    setMensaje('');
+    const ejercicio = typeof renglon.ejercicio === 'object'
+      ? renglon.ejercicio
+      : ejercicios.find((item) => item.id === renglon.ejercicio);
+    const categoria = ejercicio?.categoria;
+    if (categoria !== undefined) {
+      const categoriaId = typeof categoria === 'object' ? categoria.id : categoria;
+      setCategoriaFiltroId(String(categoriaId));
+    }
+    setRenglonEditandoId(renglon.id);
+    setRutinaActivaId(String(
+      typeof renglon.rutina === 'object' ? renglon.rutina.id : renglon.rutina,
+    ));
+    setEjercicioId(String(
+      typeof renglon.ejercicio === 'object' ? renglon.ejercicio.id : renglon.ejercicio,
+    ));
+    setDia(renglon.dia);
+    setOrden(String(renglon.orden));
+    setSeries(String(renglon.series));
+    setRepeticiones(String(renglon.repeticiones));
+  };
+
+  const cancelarEdicionRenglon = () => {
+    setRenglonEditandoId(null);
+    setEjercicioId('');
+    setDia('A');
+    setOrden('1');
+    setSeries('3');
+    setRepeticiones('10');
+    setError('');
+    setMensaje('');
   };
 
   const obtenerTextoSolicitud = (solRel: Solicitud | number) => {
@@ -346,7 +402,9 @@ export function RutinasCrud({ solicitudPreseleccionadaId }: RutinasCrudProps) {
 
       <div className="tarjeta">
         <div className="campos-formulario">
-          <h3>Armar ejercicios de la rutina (Categoría → Ejercicio)</h3>
+          <h3>{renglonEditandoId !== null
+            ? `Editar ejercicio de la rutina #${renglonEditandoId}`
+            : 'Armar ejercicios de la rutina (Categoría → Ejercicio)'}</h3>
 
           <form onSubmit={handleAgregarRenglon}>
             <div className="grilla-form">
@@ -354,8 +412,12 @@ export function RutinasCrud({ solicitudPreseleccionadaId }: RutinasCrudProps) {
                 <label>Rutina:</label>
                 <select
                   value={rutinaActivaId}
-                  onChange={(e) => setRutinaActivaId(e.target.value)}
+                  onChange={(e) => {
+                    setRutinaActivaId(e.target.value);
+                    cancelarEdicionRenglon();
+                  }}
                   required
+                  disabled={renglonEditandoId !== null}
                 >
                   <option value="">-- Seleccionar Rutina --</option>
                   {rutinas.map((r) => (
@@ -452,8 +514,17 @@ export function RutinasCrud({ solicitudPreseleccionadaId }: RutinasCrudProps) {
 
             <div className="acciones-celda">
               <button type="submit" className="btn btn-lima">
-                Agregar ejercicio a la rutina
+                {renglonEditandoId !== null ? 'Guardar cambios' : 'Agregar ejercicio a la rutina'}
               </button>
+              {renglonEditandoId !== null && (
+                <button
+                  type="button"
+                  className="btn btn-gris"
+                  onClick={cancelarEdicionRenglon}
+                >
+                  Cancelar edición
+                </button>
+              )}
             </div>
           </form>
 
@@ -483,6 +554,13 @@ export function RutinasCrud({ solicitudPreseleccionadaId }: RutinasCrudProps) {
                       <td>{er.series}</td>
                       <td>{er.repeticiones}</td>
                       <td className="acciones-celda listado-acciones">
+                        <AccionListado
+                          accion="editar"
+                          etiqueta={`Editar ejercicio de rutina #${er.id}`}
+                          onClick={() => seleccionarRenglonParaEditar(er)}
+                        >
+                          Editar
+                        </AccionListado>
                         <AccionListado
                           accion="eliminar"
                           etiqueta={`Quitar renglón #${er.id}`}

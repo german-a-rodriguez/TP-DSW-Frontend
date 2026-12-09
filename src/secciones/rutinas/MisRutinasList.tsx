@@ -4,6 +4,7 @@ import type { EjercicioRutina } from '../../models/EjercicioRutina';
 import { obtenerRutinas } from '../../services/rutinaService';
 import { obtenerEjerciciosRutina } from '../../services/ejercicioRutinaService';
 import { AccionListado, ListadoCrud } from '../../components/ListadoCrud';
+import './MisRutinasList.css';
 
 export function MisRutinasList() {
   const [rutinas, setRutinas] = useState<Rutina[]>([]);
@@ -37,6 +38,21 @@ export function MisRutinasList() {
       })
     : [];
 
+  const diasDeRutina = (['A', 'B', 'C', 'D'] as const)
+    .map((dia) => ({
+      dia,
+      ejercicios: renglonesDeDetalle
+        .filter((renglon) => renglon.dia === dia)
+        .sort((a, b) => a.orden - b.orden),
+    }))
+    .filter((grupo) => grupo.ejercicios.length > 0);
+
+  const nombreEntrenador = rutinaDetalle
+    ? typeof rutinaDetalle.entrenador === 'number'
+      ? `Entrenador #${rutinaDetalle.entrenador}`
+      : `${rutinaDetalle.entrenador.nombre} ${rutinaDetalle.entrenador.apellido}`.trim()
+    : '';
+
   return (
     <div>
       <h2>Mis rutinas</h2>
@@ -52,7 +68,7 @@ export function MisRutinasList() {
                 <tr>
                   <th>ID</th>
                   <th>Nombre</th>
-                  <th>Descripción / Ejercicios</th>
+                  <th>Descripción</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
@@ -86,49 +102,89 @@ export function MisRutinasList() {
       )}
 
       {rutinaDetalle && (
-        <div className="tarjeta">
-          <h3>Detalle de rutina: {rutinaDetalle.nombre}</h3>
-          <p>{rutinaDetalle.descripcion}</p>
-          <table className="tabla-crud">
-            <thead>
-              <tr>
-                <th>Día</th>
-                <th>Orden</th>
-                <th>Ejercicio</th>
-                <th>Series</th>
-                <th>Repeticiones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {renglonesDeDetalle.length === 0 ? (
-                <tr>
-                  <td colSpan={5}>Esta rutina no tiene ejercicios cargados todavía.</td>
-                </tr>
-              ) : (
-                renglonesDeDetalle.map((er) => (
-                  <tr key={er.id}>
-                    <td>Día {er.dia}</td>
-                    <td>{er.orden}</td>
-                    <td className="listado-nombre">
-                      {typeof er.ejercicio === 'object' ? er.ejercicio.nombre : `#${er.ejercicio}`}
-                    </td>
-                    <td>{er.series}</td>
-                    <td>{er.repeticiones}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-          <div className="acciones-celda" style={{ marginTop: '12px' }}>
-            <button
-              type="button"
-              onClick={() => setRutinaDetalle(null)}
-              className="btn btn-gris"
-            >
-              Cerrar detalle
-            </button>
+        <section className="rutina-detalle" aria-labelledby="rutina-detalle-titulo">
+          <header className="rutina-detalle__encabezado">
+            <div>
+              <span className="rutina-detalle__sobrelinea">Plan de entrenamiento</span>
+              <h3 id="rutina-detalle-titulo">{rutinaDetalle.nombre}</h3>
+              <p>{rutinaDetalle.descripcion || 'Sin indicaciones generales.'}</p>
+            </div>
+            <div className="rutina-detalle__acciones">
+              <span className={`etiqueta-estado estado-${rutinaDetalle.estado}`}>
+                {rutinaDetalle.estado}
+              </span>
+              <button
+                type="button"
+                onClick={() => setRutinaDetalle(null)}
+                className="btn btn-gris"
+              >
+                Cerrar detalle
+              </button>
+            </div>
+          </header>
+
+          <div className="rutina-detalle__metadatos">
+            <div className="rutina-detalle__dato">
+              <span>Entrenador</span>
+              <strong>{nombreEntrenador}</strong>
+            </div>
+            <div className="rutina-detalle__dato">
+              <span>Ejercicios asignados</span>
+              <strong>{renglonesDeDetalle.length}</strong>
+            </div>
+            <div className="rutina-detalle__dato">
+              <span>Días planificados</span>
+              <strong>{diasDeRutina.length}</strong>
+            </div>
           </div>
-        </div>
+
+          {diasDeRutina.length === 0 ? (
+            <div className="rutina-detalle__vacio">
+              <span aria-hidden="true">—</span>
+              <p>Esta rutina todavía no tiene ejercicios cargados.</p>
+            </div>
+          ) : (
+            <div className="rutina-detalle__dias">
+              {diasDeRutina.map(({ dia, ejercicios }) => (
+                <section className="rutina-dia" key={dia} aria-labelledby={`rutina-dia-${dia}`}>
+                  <header className="rutina-dia__encabezado">
+                    <div>
+                      <span className="rutina-dia__sobrelinea">Jornada</span>
+                      <h4 id={`rutina-dia-${dia}`}>Día {dia}</h4>
+                    </div>
+                    <span className="rutina-dia__cantidad">
+                      {ejercicios.length} {ejercicios.length === 1 ? 'ejercicio' : 'ejercicios'}
+                    </span>
+                  </header>
+
+                  <ol className="rutina-dia__lista">
+                    {ejercicios.map((renglon) => {
+                      const ejercicio = typeof renglon.ejercicio === 'object'
+                        ? renglon.ejercicio
+                        : null;
+                      return (
+                        <li className="rutina-ejercicio" key={renglon.id}>
+                          <span className="rutina-ejercicio__orden">{renglon.orden}</span>
+                          <div className="rutina-ejercicio__contenido">
+                            <h5>{ejercicio?.nombre ?? `Ejercicio #${renglon.ejercicio}`}</h5>
+                            {ejercicio?.descripcion && <p>{ejercicio.descripcion}</p>}
+                          </div>
+                          <div
+                            className="rutina-ejercicio__metricas"
+                            aria-label={`${renglon.series} series de ${renglon.repeticiones} repeticiones`}
+                          >
+                            <span><strong>{renglon.series}</strong> series</span>
+                            <span><strong>{renglon.repeticiones}</strong> reps</span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              ))}
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

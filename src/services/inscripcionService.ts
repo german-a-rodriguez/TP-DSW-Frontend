@@ -28,3 +28,21 @@ export async function cancelarInscripcion(
     }
   );
 }
+
+// Marcar una inscripción activa como finalizada (solo administración).
+export async function finalizarInscripcion(inscripcion: Inscripcion) {
+  const clienteId = typeof inscripcion.cliente === 'number'
+    ? inscripcion.cliente
+    : inscripcion.cliente.id;
+  const claseId = typeof inscripcion.clase === 'number'
+    ? inscripcion.clase
+    : inscripcion.clase.id;
+
+  return peticionApi(
+    `/inscripciones/${clienteId}/${claseId}/${inscripcion.fechaInscripcion}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ estadoInscripcion: 'finalizada' }),
+    },
+  );
+}

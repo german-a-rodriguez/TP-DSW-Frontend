@@ -154,7 +154,7 @@ export function ClasesFiltradasList() {
 
       await cancelarInscripcion(
         usuario.id,
-        inscripcion.clase.id,
+        typeof inscripcion.clase === 'number' ? inscripcion.clase : inscripcion.clase.id,
         inscripcion.fechaInscripcion,
       );
 
@@ -176,7 +176,8 @@ export function ClasesFiltradasList() {
   const buscarInscripcionActiva = (claseId: number) => {
     return inscripciones.find(
       (i) =>
-        i.clase.id === claseId && i.estadoInscripcion === 'activa',
+        (typeof i.clase === 'number' ? i.clase : i.clase.id) === claseId &&
+        i.estadoInscripcion === 'activa',
     );
   };
 

@@ -24,11 +24,11 @@ export async function peticionApi(
     throw new Error(mensaje);
   }
 
-  // Si la sesión venció (401), limpiamos el token y recargamos para volver al login
+  // Si la sesión venció (401), notificamos a App para volver al login sin recargar.
   if (response.status === 401 && endpoint !== '/login') {
     localStorage.removeItem('token');
     localStorage.removeItem('rol');
-    window.location.reload();
+    window.dispatchEvent(new Event('sesion-expirada'));
     throw new Error('Tu sesión venció. Iniciá sesión nuevamente.');
   }
 

@@ -4,13 +4,14 @@ import { RutinasCrud } from '../secciones/rutinas/RutinasCrud';
 import { ClasesCrud } from '../secciones/clases/ClasesCrud';
 import { CategoriasCrud } from '../secciones/categorias/CategoriasCrud';
 import { EjerciciosCrud } from '../secciones/ejercicios/EjerciciosCrud';
+import { PerfilPage } from '../secciones/perfil/PerfilPage';
 import { obtenerUsuarioLogueado } from '../utils/auth';
 
 export function EntrenadorPage({ onLogout }: { onLogout: () => void }) {
   const usuario = obtenerUsuarioLogueado();
 
   const [seccion, setSeccion] = useState<
-    'solicitudes' | 'rutinas' | 'crudClases' | 'categorias' | 'ejercicios'
+    'solicitudes' | 'rutinas' | 'crudClases' | 'categorias' | 'ejercicios' | 'perfil'
   >('solicitudes');
 
   const [solicitudElegidaId, setSolicitudElegidaId] = useState<number | null>(null);
@@ -105,6 +106,17 @@ export function EntrenadorPage({ onLogout }: { onLogout: () => void }) {
               </svg>
               <span>Administrar clases</span>
             </button>
+
+            <button
+              onClick={() => setSeccion('perfil')}
+              className={seccion === 'perfil' ? 'boton-menu-lateral activo' : 'boton-menu-lateral'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+              </svg>
+              <span>Mi perfil</span>
+            </button>
           </nav>
         </div>
 
@@ -153,6 +165,7 @@ export function EntrenadorPage({ onLogout }: { onLogout: () => void }) {
         {seccion === 'categorias' && <CategoriasCrud />}
         {seccion === 'ejercicios' && <EjerciciosCrud />}
         {seccion === 'crudClases' && <ClasesCrud />}
+        {seccion === 'perfil' && <PerfilPage onLogout={onLogout} />}
       </main>
       
 

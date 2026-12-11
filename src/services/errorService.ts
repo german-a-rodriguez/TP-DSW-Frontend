@@ -1,6 +1,8 @@
 import { obtenerHeaders } from '../utils/auth';
 
-const ERRORES_URL = 'http://localhost:3000/api/errores';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const ERRORES_URL = `${API_BASE_URL}/errores`;
 
 export interface PayloadErrorFrontend {
   mensaje: string;
@@ -8,7 +10,7 @@ export interface PayloadErrorFrontend {
   tipoError?: string;
 }
 
-// Función que hace fetch directo a http://localhost:3000/api/errores usando obtenerHeaders(), ignora silenciosamente si 
+// Función que hace fetch directo a http://localhost:3000/api/errores usando obtenerHeaders(), ignora silenciosamente si
 // falla el envío del log (sin lanzar error ni recursión) y solo manda POST /errores si mensaje no está vacío..
 
 export async function registrarErrorFrontend(

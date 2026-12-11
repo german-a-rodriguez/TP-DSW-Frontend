@@ -1,7 +1,7 @@
 import { obtenerHeaders, obtenerMensajeError } from '../utils/auth';
 import { registrarErrorFrontend } from './errorService';
 
-const BASE_URL = 'http://localhost:3000/api';
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 // Realiza peticiones al backend con el token y maneja los errores.
 export async function peticionApi(
@@ -51,7 +51,8 @@ export async function peticionApi(
   if (!response.ok) {
     if (response.status >= 500) {
       void registrarErrorFrontend({
-        mensaje: data?.message || `Error HTTP ${response.status} en ${endpoint}`,
+        mensaje:
+          data?.message || `Error HTTP ${response.status} en ${endpoint}`,
         tipoError: `Http${response.status}Error`,
       });
     }

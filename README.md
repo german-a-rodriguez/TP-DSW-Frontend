@@ -46,7 +46,3 @@ npm run dev
 - `npm run preview`: permite visualizar localmente la compilación. Primero ejecutá `npm run build` y luego abrí la dirección que muestre la terminal. El backend debe seguir en ejecución.
 - `npm run lint`: ejecuta las comprobaciones de estilo y calidad del código.
 
-### 6. Credenciales del Administrador
-
-- Email: admin@gmail.com
-- Contraseña: admin1234

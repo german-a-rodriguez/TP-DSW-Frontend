@@ -1,7 +1,6 @@
 import { obtenerHeaders, obtenerMensajeError } from '../utils/auth';
 import { registrarErrorFrontend } from './errorService';
-
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+import { API_BASE_URL } from '../config';
 
 // Realiza peticiones al backend con el token y maneja los errores.
 export async function peticionApi(
@@ -29,7 +28,7 @@ export async function peticionApi(
   // Hacemos el fetch directo. Si el backend esta apagado o la conexión falla, lanzamos un error genérico.
   let response: Response;
   try {
-    response = await fetch(`${BASE_URL}${endpoint}`, opcionesConHeaders);
+    response = await fetch(`${API_BASE_URL}${endpoint}`, opcionesConHeaders);
   } catch {
     const mensaje = 'No se pudo conectar con el servidor. Revisá tu conexión.';
     void registrarErrorFrontend({

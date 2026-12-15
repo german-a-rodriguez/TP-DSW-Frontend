@@ -1,7 +1,6 @@
 import { obtenerHeaders } from '../utils/auth';
+import { API_BASE_URL } from '../config';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 const ERRORES_URL = `${API_BASE_URL}/errores`;
 
 export interface PayloadErrorFrontend {

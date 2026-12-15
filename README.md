@@ -18,9 +18,22 @@ cd TP-DSW-Frontend
 npm install
 ```
 
-### 3. Iniciar el Servidor
+### 3. Iniciar el servidor
 
-- Desde la carpeta `TP-DSW-Frontend`, iniciá el servidor con el comando:
+#### Configurar la dirección del backend
+
+El frontend obtiene la dirección del backend desde `VITE_API_URL`.
+
+Para desarrollo local, creá `.env.local` en la carpeta principal del proyecto:
+
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+En producción, configurá `VITE_API_URL` en la plataforma de despliegue
+con la dirección pública del backend antes de compilar.
+
+Desde la carpeta `TP-DSW-Frontend`, iniciá el servidor:
 
 ```bash
 npm run dev
@@ -46,4 +59,3 @@ npm run dev
 - `npm run build`: comprueba los tipos y genera los archivos compilados en `dist`.
 - `npm run preview`: permite visualizar localmente la compilación. Primero ejecutá `npm run build` y luego abrí la dirección que muestre la terminal. El backend debe seguir en ejecución.
 - `npm run lint`: ejecuta las comprobaciones de estilo y calidad del código.
-

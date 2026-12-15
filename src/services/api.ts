@@ -9,12 +9,27 @@ export async function peticionApi(
   opciones: RequestInit = {},
 ) {
   // Asignamos los headers
-  opciones.headers = obtenerHeaders();
+  const headersPorDefecto = obtenerHeaders();
+
+  const headersDelLlamador: Record<string, string> = opciones.headers instanceof Headers ?
+        Object.fromEntries(opciones.headers.entries()) : Array.isArray(opciones.headers)
+            ? Object.fromEntries(opciones.headers)
+            : (opciones.headers as Record<string, string> | undefined) ?? {};
+
+  const headersCombinados = {
+    ...headersPorDefecto,
+    ...headersDelLlamador,
+  };
+
+  const opcionesConHeaders: RequestInit = {
+    ...opciones,
+    headers: headersCombinados,
+  };
 
   // Hacemos el fetch directo. Si el backend esta apagado o la conexión falla, lanzamos un error genérico.
   let response: Response;
   try {
-    response = await fetch(`${BASE_URL}${endpoint}`, opciones);
+    response = await fetch(`${BASE_URL}${endpoint}`, opcionesConHeaders);
   } catch {
     const mensaje = 'No se pudo conectar con el servidor. Revisá tu conexión.';
     void registrarErrorFrontend({

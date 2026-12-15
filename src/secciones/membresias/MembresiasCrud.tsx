@@ -1,5 +1,5 @@
 import { AccionListado, ListadoCrud } from '../../components/ListadoCrud';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Membresia } from '../../models/Membresia';
 import type { Usuario } from '../../models/Usuario';
 import type { Plan } from '../../models/Plan';
@@ -27,6 +27,8 @@ export function MembresiasCrud() {
   >('pendiente');
 
   const [editandoId, setEditandoId] = useState<number | null>(null);
+  const [confirmandoId, setConfirmandoId] = useState<number | null>(null);
+  const confirmacionEnCurso = useRef(false);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
 
@@ -131,15 +133,21 @@ export function MembresiasCrud() {
   };
 
   const handleActivarConPago = async (m: Membresia) => {
+    if (confirmacionEnCurso.current) return;
+    confirmacionEnCurso.current = true;
+    setConfirmandoId(m.id);
     setError('');
     setMensaje('');
 
     try {
-      await confirmarPagoMembresia(m.id, m.fechaFin);
+      await confirmarPagoMembresia(m.id);
       setMensaje('Pago confirmado y membresía activada');
       await cargarDatos();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo completar la operación.');
+    } finally {
+      confirmacionEnCurso.current = false;
+      setConfirmandoId(null);
     }
   };
 
@@ -275,9 +283,10 @@ export function MembresiasCrud() {
                       <AccionListado
                         accion="pago"
                         etiqueta={`Confirmar Pago (Activar) membresía #${m.id}`}
+                        disabled={confirmandoId !== null}
                         onClick={() => handleActivarConPago(m)}
                       >
-                        Confirmar Pago (Activar)
+                        {confirmandoId === m.id ? 'Confirmando…' : 'Confirmar Pago (Activar)'}
                       </AccionListado>
                     )}
                     <AccionListado

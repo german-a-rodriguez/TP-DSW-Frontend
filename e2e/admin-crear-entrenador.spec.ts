@@ -9,9 +9,18 @@ import { test, expect, type Page } from '@playwright/test';
 
 
 
-// Credenciales de prueba del administrador para la demostración
-const ADMIN_EMAIL = 'admin@gmail.com';
-const ADMIN_PASS = 'admin1234';
+// Credenciales del administrador para ingresar al panel: las toma de variables de entorno > Corregido issue #9.
+const envEmail = process.env.E2E_ADMIN_EMAIL;
+const envPass = process.env.E2E_ADMIN_PASS;
+
+if(!envEmail || !envPass){
+  throw new Error(
+    'Faltan las variables de entorno E2E_ADMIN_EMAIL y/o E2E_ADMIN_PASS para ejecutar los tests E2E.'
+  );
+}
+
+const ADMIN_EMAIL: string = envEmail;
+const ADMIN_PASS: string = envPass;
 
 // Datos del entrenador que se va a dar de alta en el sistema
 const ENTRENADOR = {

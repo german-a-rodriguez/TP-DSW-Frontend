@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { loginUsuario } from '../services/authService';
-import { parseJwt } from '../utils/auth';
+import { loginUsuario, obtenerPerfilActual } from '../services/authService';
+import {
+  guardarUsuarioAutenticado,
+  limpiarUsuarioAutenticado,
+  type UsuarioAutenticado,
+} from '../utils/auth';
 
 interface LoginPageProps {
   avisoSesion?: string;
-  onLoginSuccess: (token: string, rol: string) => void;
+  onLoginSuccess: (token: string, usuario: UsuarioAutenticado) => void;
   onGoToRegister: () => void;
 }
 
@@ -22,18 +26,17 @@ export function LoginPage({ avisoSesion, onLoginSuccess, onGoToRegister }: Login
       // El backend devuelve el token a través del servicio
       const token = await loginUsuario(email, contrasenia);
 
-      // Decodificamos el token para extraer el rol
-      const decodedToken = parseJwt(token);
-      const rol = decodedToken?.rol;
-      if (!rol) throw new Error('La respuesta de inicio de sesión no contiene un usuario válido.');
-
-      // Guardamos en el localStorage del navegador para que no se pierda si recarga la página
+      // El backend valida el token y devuelve el perfil desde un endpoint autenticado.
       localStorage.setItem('token', token);
-      localStorage.setItem('rol', rol);
+      const usuario = await obtenerPerfilActual();
+      guardarUsuarioAutenticado(usuario);
 
       // Notificamos a App.tsx
-      onLoginSuccess(token, rol);
+      onLoginSuccess(token, usuario);
     } catch (err: unknown) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('rol');
+      limpiarUsuarioAutenticado();
       if (err instanceof Error) {
         setError(err.message);
       } else {

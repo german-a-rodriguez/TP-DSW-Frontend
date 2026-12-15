@@ -5,7 +5,12 @@ import { RegistroPage } from './vistas-publicas/RegistroPage';
 import { AdminPage } from './paneles/AdminPage';
 import { EntrenadorPage } from './paneles/EntrenadorPage';
 import { ClientePage } from './paneles/ClientePage';
-import { parseJwt } from './utils/auth';
+import { obtenerPerfilActual } from './services/authService';
+import {
+  limpiarUsuarioAutenticado,
+  guardarUsuarioAutenticado,
+  type UsuarioAutenticado,
+} from './utils/auth';
 
 // Vistas disponibles para usuarios sin sesión
 type VistaPublica = 'inicio' | 'login' | 'autorregistro';
@@ -16,21 +21,14 @@ function obtenerVistaDesdeUrl(): VistaPublica {
   return 'inicio';
 }
 
-// Función para obtener la sesión válida desde el localStorage
-// Si no pudo leer el usuario o el token venció, elimina token y rol y devuelve null.
-function obtenerSesionValida() {
-  const token = localStorage.getItem('token');
-  const usuario = token ? parseJwt(token) : null;
-  if (!usuario || (usuario.exp && usuario.exp * 1000 <= Date.now())) {
-    localStorage.removeItem('token');
-    localStorage.removeItem('rol');
-    return null;
-  }
-  return { token, rol: usuario.rol };
-}
-
 export function App() {
-  const [sesion, setSesion] = useState(obtenerSesionValida);
+  const [sesion, setSesion] = useState<{
+    token: string;
+    usuario: UsuarioAutenticado;
+  } | null>(null);
+  const [cargandoSesion, setCargandoSesion] = useState(() =>
+    Boolean(localStorage.getItem('token')),
+  );
   const [vistaPublica, setVistaPublica] =
     useState<VistaPublica>(obtenerVistaDesdeUrl);
   const [avisoSesion, setAvisoSesion] = useState('');
@@ -43,6 +41,8 @@ export function App() {
     };
     const manejarSesionExpirada = () => {
       setSesion(null);
+      setCargandoSesion(false);
+      limpiarUsuarioAutenticado();
       if (window.location.pathname !== '/login') {
         window.history.replaceState(null, '', '/login');
       }
@@ -55,6 +55,42 @@ export function App() {
     return () => {
       window.removeEventListener('popstate', manejarHistorial);
       window.removeEventListener('sesion-expirada', manejarSesionExpirada);
+    };
+  }, []);
+
+  // Al recargar, el backend valida el token antes de devolver el perfil y habilitar un panel.
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    localStorage.removeItem('rol');
+    if (!token) {
+      limpiarUsuarioAutenticado();
+      return;
+    }
+
+    let cancelado = false;
+    obtenerPerfilActual()
+      .then((usuario) => {
+        if (cancelado) return;
+        guardarUsuarioAutenticado(usuario);
+        setSesion({ token, usuario });
+      })
+      .catch(() => {
+        localStorage.removeItem('rol');
+        limpiarUsuarioAutenticado();
+        if (cancelado) return;
+        setSesion(null);
+        setAvisoSesion('No se pudo validar la sesión. Iniciá sesión nuevamente.');
+        if (window.location.pathname !== '/login') {
+          window.history.replaceState(null, '', '/login');
+        }
+        setVistaPublica('login');
+      })
+      .finally(() => {
+        if (!cancelado) setCargandoSesion(false);
+      });
+
+    return () => {
+      cancelado = true;
     };
   }, []);
 
@@ -73,8 +109,9 @@ export function App() {
   };
 
   // Guarda la sesión en el estado
-  const handleLoginSuccess = (token: string, rol: string) => {
-    setSesion({ token, rol });
+  const handleLoginSuccess = (token: string, usuario: UsuarioAutenticado) => {
+    guardarUsuarioAutenticado(usuario);
+    setSesion({ token, usuario });
     navegarAVistaPublica('inicio');
   };
 
@@ -83,13 +120,22 @@ export function App() {
     // Eliminamos el token y rol de la memoria peristente del navegador
     localStorage.removeItem('token');
     localStorage.removeItem('rol');
+    limpiarUsuarioAutenticado();
     // Limpiamos la sesión en el estado de la aplicación y volvemos a la portada
     setSesion(null);
     navegarAVistaPublica('inicio');
   };
 
+  if (cargandoSesion) {
+    return (
+      <main className="pagina-acceso" role="status">
+        Verificando sesión…
+      </main>
+    );
+  }
+
   if (sesion) {
-    switch (sesion.rol) {
+    switch (sesion.usuario.rol) {
       case 'admin':
         return <AdminPage onLogout={handleLogout} />;
       case 'entrenador':

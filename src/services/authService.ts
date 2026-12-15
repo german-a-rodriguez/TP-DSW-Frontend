@@ -1,4 +1,5 @@
 import { peticionApi } from './api';
+import type { UsuarioAutenticado } from '../utils/auth';
 
 export async function loginUsuario(email: string, contrasenia: string): Promise<string> {
   const data = await peticionApi('/login', {
@@ -8,6 +9,11 @@ export async function loginUsuario(email: string, contrasenia: string): Promise<
 
   // Devuelve el token JWT
   return data.data;
+}
+
+export async function obtenerPerfilActual(): Promise<UsuarioAutenticado> {
+  const respuesta = await peticionApi('/me');
+  return respuesta.data;
 }
 
 export async function registrarCliente(datos: {

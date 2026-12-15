@@ -39,6 +39,7 @@ npm run dev
 
 - Observación 1: si no se tiene instalado Vitest y jsdom previamente ejecutar `npm install` en la terminal antes de ejecutar los test.
 - Observación 2: hacer `npx playwright install` para instalar navegadores de Playwright si no se tiene los mismos preinstalados. Si solo se quiere instalar por ejemplo el navegador chromium para ahorrar espacio se recomienda el comando: `npx playwright install chromium`.
+- Observación 3: los tests "test:e2e:crear" y "test:e2e:eliminar" utilizan variables de entorno para el login que deben cargarse previamente por terminal (usamos VSC). Dichas variables son '$env:E2E_ADMIN_EMAIL="valor-correo"' y '$env:E2E_ADMIN_PASS="valor-contrasenia"'. Luego de cargadas se pueden corroborar con 'echo $env:E2E_ADMIN_EMAIL' y 'echo $env:E2E_ADMIN_PASS'. A continuación ya se pueden ejecutar los tests.
 
 ### 5. Otros scripts disponibles
 
